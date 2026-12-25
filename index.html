@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock OTP Zone</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Live Brand Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0B0E11; /* Deep Premium Dark */
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #11161B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00A859;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-white antialiased min-h-screen flex flex-col items-center justify-start p-4 md:p-6 pb-20">
+
+    <!-- Glowing Top Neon Line -->
+    <div class="w-full max-w-lg h-[2px] bg-gradient-to-r from-transparent via-[#00A859] to-transparent mb-6 opacity-80"></div>
+
+    <!-- Custom Beautiful Copy Toast (প্রিমিয়াম পপ-আপ) -->
+    <div id="copy-toast" class="fixed top-6 left-1/2 -translate-x-1/2 bg-[#00A859] text-white px-5 py-3 rounded-full text-xs font-bold shadow-2xl flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none scale-90 z-[60] border border-emerald-500/30 whitespace-nowrap">
+        <i class="fa-solid fa-circle-check text-base animate-bounce"></i>
+        <span id="toast-text">OTP Copied Successfully!</span>
+    </div>
+
+    <!-- Main Container -->
+    <div class="w-full max-w-lg space-y-5">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#00A859] animate-pulse"></span>
+                    Stock OTP Zone
+                </h1>
+                <p class="text-[11px] text-gray-400 mt-0.5">Live Active Ranges & Instant SMS Verification</p>
+            </div>
+            <div class="bg-[#11161B] border border-gray-800 px-3 py-1.5 rounded-full text-[11px] font-semibold text-emerald-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-bolt text-xs"></i> Live
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
+            <input type="text" id="service-search" oninput="renderServices()" placeholder="Search service (e.g. WhatsApp, Telegram)..." class="w-full bg-[#11161B] border border-gray-800/80 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#00A859] transition">
+        </div>
+
+        <!-- Services Grid -->
+        <div>
+            <div class="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-2.5 px-1">
+                Active Services
+            </div>
+            <div id="services-grid" class="grid grid-cols-2 gap-3">
+                <!-- Dynamic Service Cards Rendered via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Active Ranges Detail Modal (সম্পূর্ণ ফুল-স্ক্রিন স্লাইড এবং হাফ-হাফ লেআউট) -->
+    <div id="traffic-modal" class="fixed inset-0 bg-[#0B0E11] z-50 flex flex-col opacity-0 pointer-events-none transition-all duration-300 scale-95">
+        <!-- Modal Header -->
+        <div class="p-4 border-b border-gray-800/60 flex justify-between items-center bg-[#11161B] shrink-0">
+            <span id="modal-title" class="text-sm font-bold flex items-center gap-2">
+                <!-- Dynamic App icon and Title -->
+            </span>
+            <button onclick="closeTrafficModal()" class="bg-[#181E25] hover:bg-gray-800 border border-gray-800 text-gray-300 hover:text-white px-3 py-1.5 rounded-lg transition text-xs flex items-center gap-1 cursor-pointer">
+                ✕ Close
+            </button>
+        </div>
+
+        <!-- Split View Container (হাফ-হাফ স্লাইড প্যানেল) -->
+        <div class="flex-1 flex flex-col overflow-hidden h-full max-w-2xl w-full mx-auto">
+
+            <!-- Slide 1 (Top Half): Countries/Ranges 2-Column Grid -->
+            <div class="h-1/2 flex flex-col border-b border-gray-800/60 overflow-hidden">
+                <div class="px-4 pt-3 text-[10px] text-gray-500 uppercase tracking-widest font-bold bg-[#11161B]/30 pb-2 shrink-0 flex justify-between items-center">
+                    <span>Available Countries</span>
+                    <span id="country-count" class="text-emerald-400">0 Ranges</span>
+                </div>
+                <div id="countries-grid" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 gap-2.5 content-start">
+                    <!-- Dynamic Country Cards -->
+                </div>
+            </div>
+
+            <!-- Slide 2 (Bottom Half): Live OTP Feed / Numbers -->
+            <div class="h-1/2 flex flex-col overflow-hidden bg-[#0E1216]">
+                <div class="px-4 pt-3 text-[10px] text-gray-500 uppercase tracking-widest font-bold bg-[#11161B]/30 pb-2 shrink-0 flex justify-between items-center">
+                    <span id="feed-header-title">Live OTP Feed</span>
+                    <span class="flex items-center gap-1 text-emerald-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live
+                    </span>
+                </div>
+                <div id="otp-feed-list" class="flex-1 overflow-y-auto p-3 space-y-2.5">
+                    <!-- Dynamic OTP Feed Items -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Sample Live Data (আপনি চাইলে API থেকে এই ডেটা লোড করতে পারবেন)
+        const servicesData = [
+            {
+                id: 'whatsapp',
+                name: 'WhatsApp',
+                icon: 'fa-brands fa-whatsapp',
+                color: 'text-emerald-400',
+                bg: 'bg-emerald-500/10',
+                border: 'border-emerald-500/20',
+                online: 142,
+                countries: [
+                    { name: 'United States', flag: '🇺🇸', range: '+1 (415) XXX-XXXX', count: 45, otps: [
+                        { number: '+1 415 892 4312', code: '849201', msg: 'Your WhatsApp code: 849-201', time: '2s ago' },
+                        { number: '+1 415 301 9921', code: '112940', msg: 'WhatsApp code 112-940. Do not share.', time: '14s ago' }
+                    ]},
+                    { name: 'United Kingdom', flag: '🇬🇧', range: '+44 74XX XXXXXX', count: 38, otps: [
+                        { number: '+44 7412 883920', code: '550192', msg: 'Your WhatsApp verification code is 550-192', time: '5s ago' }
+                    ]},
+                    { name: 'Bangladesh', flag: '🇧🇩', range: '+880 17XX-XXXXXX', count: 29, otps: [
+                        { number: '+880 1712 449011', code: '904318', msg: 'আপনার WhatsApp কোড হলো: 904-318', time: '9s ago' }
+                    ]},
+                    { name: 'India', flag: '🇮🇳', range: '+91 98XX XXXXXX', count: 30, otps: [
+                        { number: '+91 9820 112345', code: '338219', msg: 'Your WhatsApp code: 338-219', time: '18s ago' }
+                    ]}
+                ]
+            },
+            {
+                id: 'telegram',
+                name: 'Telegram',
+                icon: 'fa-brands fa-telegram',
+                color: 'text-sky-400',
+                bg: 'bg-sky-500/10',
+                border: 'border-sky-500/20',
+                online: 98,
+                countries: [
+                    { name: 'Canada', flag: '🇨🇦', range: '+1 (647) XXX-XXXX', count: 52, otps: [
+                        { number: '+1 647 552 0192', code: '77412', msg: 'Telegram code: 77412. You can also tap this link.', time: '4s ago' }
+                    ]},
+                    { name: 'Germany', flag: '🇩🇪', range: '+49 151 XXXXXXX', count: 46, otps: [
+                        { number: '+49 151 99283741', code: '40918', msg: 'Telegram login code: 40918', time: '22s ago' }
+                    ]}
+                ]
+            },
+            {
+                id: 'google',
+                name: 'Google / Gmail',
+                icon: 'fa-brands fa-google',
+                color: 'text-red-400',
+                bg: 'bg-red-500/10',
+                border: 'border-red-500/20',
+                online: 76,
+                countries: [
+                    { name: 'United States', flag: '🇺🇸', range: '+1 (212) XXX-XXXX', count: 41, otps: [
+                        { number: '+1 212 901 3342', code: '662910', msg: 'G-662910 is your Google verification code.', time: '11s ago' }
+                    ]},
+                    { name: 'Singapore', flag: '🇸🇬', range: '+65 8XXX XXXX', count: 35, otps: [
+                        { number: '+65 8123 4567', code: '193847', msg: 'G-193847 is your Google verification code.', time: '31s ago' }
+                    ]}
+                ]
+            },
+            {
+                id: 'facebook',
+                name: 'Facebook',
+                icon: 'fa-brands fa-facebook',
+                color: 'text-blue-500',
+                bg: 'bg-blue-500/10',
+                border: 'border-blue-500/20',
+                online: 64,
+                countries: [
+                    { name: 'United Kingdom', flag: '🇬🇧', range: '+44 77XX XXXXXX', count: 32, otps: [
+                        { number: '+44 7700 900123', code: '519044', msg: 'FB-519044 is your Facebook confirmation code.', time: '7s ago' }
+                    ]},
+                    { name: 'Bangladesh', flag: '🇧🇩', range: '+880 18XX-XXXXXX', count: 32, otps: [
+                        { number: '+880 1819 223344', code: '882104', msg: 'FB-882104 is your Facebook code.', time: '15s ago' }
+                    ]}
+                ]
+            }
+        ];
+
+        let currentService = null;
+        let selectedCountryIndex = 0;
+
+        // Render Main Service Cards
+        function renderServices() {
+            const query = document.getElementById('service-search').value.toLowerCase();
+            const grid = document.getElementById('services-grid');
+            grid.innerHTML = '';
+
+            const filtered = servicesData.filter(s => s.name.toLowerCase().includes(query));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 text-center text-gray-500 text-xs py-8">No service found.</div>`;
+                return;
+            }
+
+            filtered.forEach(service => {
+                const card = document.createElement('div');
+                card.className = `bg-[#11161B] hover:bg-[#161C22] border border-gray-800/80 hover:border-[#00A859]/60 rounded-2xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between gap-3 active:scale-95`;
+                card.onclick = () => openTrafficModal(service.id);
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="w-10 h-10 rounded-xl ${service.bg} border ${service.border} flex items-center justify-center">
+                            <i class="${service.icon} ${service.color} text-xl"></i>
+                        </div>
+                        <span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
+                            ${service.online} Live
+                        </span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-white">${service.name}</h3>
+                        <p class="text-[11px] text-gray-400 mt-0.5">${service.countries.length} Active Countries</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Open Full-Screen Split Modal
+        function openTrafficModal(serviceId) {
+            currentService = servicesData.find(s => s.id === serviceId);
+            if (!currentService) return;
+
+            selectedCountryIndex = 0;
+
+            const modal = document.getElementById('traffic-modal');
+            const title = document.getElementById('modal-title');
+            title.innerHTML = `<i class="${currentService.icon} ${currentService.color} text-lg"></i> <span>${currentService.name} — Live Traffic</span>`;
+
+            renderCountries();
+            renderOtpFeed();
+
+            modal.classList.remove('opacity-0', 'pointer-events-none', 'scale-95');
+            modal.classList.add('opacity-100', 'scale-100');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close Modal
+        function closeTrafficModal() {
+            const modal = document.getElementById('traffic-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
+            modal.classList.remove('opacity-100', 'scale-100');
+            document.body.style.overflow = '';
+        }
+
+        // Render Top Half: Countries Grid
+        function renderCountries() {
+            const grid = document.getElementById('countries-grid');
+            const countLabel = document.getElementById('country-count');
+            grid.innerHTML = '';
+            countLabel.textContent = `${currentService.countries.length} Ranges`;
+
+            currentService.countries.forEach((country, idx) => {
+                const isSelected = idx === selectedCountryIndex;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-xl border cursor-pointer transition-all duration-200 ${
+                    isSelected
+                        ? 'bg-[#00A859]/15 border-[#00A859] text-white'
+                        : 'bg-[#11161B] border-gray-800/80 hover:border-gray-700 text-gray-300'
+                }`;
+                card.onclick = () => {
+                    selectedCountryIndex = idx;
+                    renderCountries();
+                    renderOtpFeed();
+                };
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-lg">${country.flag}</span>
+                        <span class="text-[10px] font-bold ${isSelected ? 'text-emerald-400' : 'text-gray-400'}">${country.count} SMS</span>
+                    </div>
+                    <div class="text-xs font-bold truncate">${country.name}</div>
+                    <div class="text-[10px] text-gray-400 font-mono mt-0.5 truncate">${country.range}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Render Bottom Half: Live OTP Feed
+        function renderOtpFeed() {
+            const country = currentService.countries[selectedCountryIndex];
+            const feedTitle = document.getElementById('feed-header-title');
+            const list = document.getElementById('otp-feed-list');
+
+            feedTitle.textContent = `Live OTP Feed • ${country.flag} ${country.name}`;
+            list.innerHTML = '';
+
+            country.otps.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'bg-[#11161B] border border-gray-800/80 rounded-xl p-3 flex flex-col gap-2';
+                el.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <button onclick="copyText('${item.number}', 'Number Copied!')" class="text-xs font-mono font-bold text-gray-200 hover:text-emerald-400 transition flex items-center gap-1.5 cursor-pointer">
+                            ${item.number} <i class="fa-regular fa-copy text-[10px] text-gray-500"></i>
+                        </button>
+                        <span class="text-[10px] text-gray-500">${item.time}</span>
+                    </div>
+                    <div class="text-[11px] text-gray-400 bg-[#0B0E11] p-2 rounded-lg border border-gray-800/50">
+                        ${item.msg}
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="copyText('${item.code}', 'OTP ${item.code} Copied!')" class="bg-[#00A859] hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+                            <i class="fa-solid fa-key text-[10px]"></i> Copy OTP: ${item.code}
+                        </button>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        // Copy to Clipboard + Toast Notification
+        let toastTimeout;
+        function copyText(text, message) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(message);
+            }).catch(() => {
+                // Fallback for older browsers
+                const temp = document.createElement('input');
+                temp.value = text;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                showToast(message);
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('copy-toast');
+            const toastText = document.getElementById('toast-text');
+            toastText.textContent = msg;
+
+            toast.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'scale-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'scale-100');
+            }, 2200);
+        }
+
+        // Initial Render
+        renderServices();
+    </script>
+</body>
+</html>
